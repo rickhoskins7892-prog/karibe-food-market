@@ -1,0 +1,8 @@
+{
+  "name": "Karibe Food Market",
+  "description": "Premye Haitian Caribbean Store nan Bradenton! Authentic Haitian & Caribbean groceries, fresh meats, tropical produce, and community deals at 1719 9th St W, Bradenton, FL 34205.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -21,7 +21,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               {STORE_INFO.taglineCreole}
             </p>
             <p className="mt-2 text-sm leading-relaxed text-[#C2D8C8]">
-              {STORE_INFO.subheadlineCreole} ({STORE_INFO.subheadlineEnglish})
+              {STORE_INFO.subheadlineCreole} · {STORE_INFO.subheadlineEnglish}
+            </p>
+            <p className="mt-1.5 text-xs font-medium text-[#9BB7A4]">
+              ¡El sabor del Caribe cerca de tu hogar! · English · Kreyòl · Español
             </p>
           </div>
 

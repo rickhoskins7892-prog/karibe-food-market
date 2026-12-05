@@ -28,12 +28,12 @@ const PRODUCT_DEFAULT_IMAGES: Record<string, string> = {
 };
 
 const ALL_TAB_LABELS: { id: PillarId | 'all'; label: string }[] = [
-  { id: 'all', label: 'All Pictured' },
-  { id: 'meats', label: 'Tout Kalite Vyann' },
-  { id: 'groceries', label: 'Pwodwi Alimantè' },
-  { id: 'produce', label: 'Fri ak Legim' },
-  { id: 'deals', label: 'Pi Bon Pri' },
-  { id: 'drinks', label: 'Caribbean Drinks' },
+  { id: 'all', label: 'All Pictured / Tout Ak Foto / Todos' },
+  { id: 'meats', label: 'Meats / Vyann / Carnes' },
+  { id: 'groceries', label: 'Groceries / Pwodwi / Víveres' },
+  { id: 'produce', label: 'Produce / Fri ak Legim / Frutas' },
+  { id: 'deals', label: 'Deals / Pi Bon Pri / Ofertas' },
+  { id: 'drinks', label: 'Drinks / Bwason / Bebidas' },
 ];
 
 const ALL_ITEM_IDS = PRODUCT_SECTIONS.flatMap((section) =>
@@ -164,13 +164,13 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
 
         <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <p className="text-sm font-semibold text-[#F5C518] drop-shadow-[0_2px_8px_rgba(7,23,14,0.95)]">
-            Pwodwi ak Reyon Nou Yo · Products &amp; Aisles
+            Pwodwi ak Reyon Nou Yo · Productos y Pasillos · Products &amp; Aisles
           </p>
           <h1 className="font-display mt-2 text-balance text-3xl font-extrabold tracking-tight text-white drop-shadow-[0_3px_14px_rgba(7,23,14,0.95)] sm:text-4xl">
             Browse What’s In Stock at Karibe Food Market
           </h1>
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#E3EFE7] drop-shadow-[0_2px_10px_rgba(7,23,14,0.95)]">
-            Explore our fresh meats, imported Haitian &amp; Caribbean pantry
+            Explore our fresh meats, imported Haitian, Latin &amp; Caribbean pantry
             staples, tropical produce, everyday family deals, and chilled island
             drinks.
           </p>
@@ -233,11 +233,32 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
 
       {/* Filter Tabs & Quick Search */}
       <section className="mx-auto mt-8 max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#0F1F16]/10 bg-white p-4 lg:flex-row lg:items-center">
+        <div className="rounded-xl border border-[#0F1F16]/10 bg-white p-4 sm:p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#4A5D52]">
+              Filter by Aisle · Chwazi Reyon · Pasillos
+            </p>
+
+            <div className="relative w-full sm:w-80">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4A5D52]"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search goat, diri, plátanos..."
+                aria-label="Search products in stock"
+                className="w-full rounded-lg border border-[#0F1F16]/15 bg-[#F7F8F6] py-2 pl-9 pr-3 text-sm text-[#0F1F16] placeholder:text-[#5B6E62] focus:border-[#059669] focus:bg-white focus:outline-none"
+              />
+            </div>
+          </div>
+
           <div
             role="tablist"
             aria-label="Filter products by store aisle"
-            className="flex flex-wrap items-center gap-1.5"
+            className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-[#0F1F16]/8 pt-3.5"
           >
             {visibleTabs.map((tab) => {
               const isSelected = activeCategory === tab.id;
@@ -258,21 +279,6 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
                 </button>
               );
             })}
-          </div>
-
-          <div className="relative w-full lg:w-72">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4A5D52]"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search diri, goat, plantains..."
-              aria-label="Search products in stock"
-              className="w-full rounded-lg border border-[#0F1F16]/15 bg-[#F7F8F6] py-2 pl-9 pr-3 text-sm text-[#0F1F16] placeholder:text-[#5B6E62] focus:border-[#059669] focus:bg-white focus:outline-none"
-            />
           </div>
         </div>
       </section>
@@ -403,8 +409,8 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
             More Products, Bulk Deals &amp; Caribbean Drinks In Store
           </p>
           <p className="mx-auto mt-1.5 max-w-xl text-sm text-[#374B3F]">
-            We carry rice bags, dried beans, Haitian drinks, and much more inside
-            our aisles at {STORE_INFO.fullAddress}. Call{' '}
+            We carry rice bags, habichuelas, Sazón, Haitian &amp; Latin drinks,
+            and much more inside our aisles at {STORE_INFO.fullAddress}. Call{' '}
             <a
               href={STORE_INFO.phoneHref}
               className="font-bold text-[#059669] hover:underline tabular-nums"

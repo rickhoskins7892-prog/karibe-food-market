@@ -60,7 +60,7 @@ export const ContactPage: React.FC = () => {
 
         <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <p className="text-sm font-semibold text-[#F5C518] drop-shadow-[0_2px_8px_rgba(7,23,14,0.95)]">
-            Kontakte Nou &amp; Vizite Nou · Contact &amp; Visit Us
+            Kontakte Nou &amp; Vizite Nou · Contáctanos · Contact &amp; Visit Us
           </p>
           <h1 className="font-display mt-2 text-balance text-3xl font-extrabold tracking-tight text-white drop-shadow-[0_3px_14px_rgba(7,23,14,0.95)] sm:text-5xl">
             Visit Karibe Food Market in Bradenton
@@ -111,7 +111,7 @@ export const ContactPage: React.FC = () => {
               {STORE_INFO.phoneDisplay}
             </a>
             <p className="mt-1 text-sm text-[#374B3F]">
-              Tap to call for fresh meat cuts or stock checks.
+              Tap to call for fresh meat cuts or stock checks (English, Kreyòl &amp; Español).
             </p>
             <a
               href={STORE_INFO.phoneHref}
@@ -135,7 +135,7 @@ export const ContactPage: React.FC = () => {
               {STORE_INFO.hoursFull}
             </p>
             <p className="mt-3 text-xs font-medium text-[#4A5D52]">
-              Nou louvri chak jou jiska 9:30 diswa.
+              Nou louvri chak jou jiska 9:30 PM · Abiertos todos los días.
             </p>
           </div>
         </div>
@@ -408,7 +408,7 @@ export const ContactPage: React.FC = () => {
                       onChange={(e) =>
                         setForm({ ...form, name: e.target.value })
                       }
-                      placeholder="e.g. Jean-Marc Pierre"
+                      placeholder="e.g. Jean-Marc / María"
                       className="mt-1 w-full rounded-lg border border-[#0F1F16]/20 bg-[#F7F8F6] px-3.5 py-2.5 text-sm text-[#0F1F16] focus:border-[#059669] focus:bg-white focus:outline-none"
                     />
                   </div>

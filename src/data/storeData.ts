@@ -5,6 +5,7 @@ export const STORE_INFO = {
   taglineCreole: 'Premye Haitian Caribbean Store nan Bradenton!',
   subheadlineCreole: 'Gou Karayib la toupre lakay ou!',
   subheadlineEnglish: 'The taste of the Caribbean right near your home!',
+  subheadlineSpanish: '¡El sabor del Caribe cerca de tu hogar!',
   ctaCreole: 'Vini Dekouvri!',
   ctaEnglish: 'Come discover authentic Caribbean flavors in Bradenton.',
   addressLine: '1719 9th St W',
@@ -76,12 +77,12 @@ export const STORE_PILLARS: StorePillar[] = [
 ];
 
 export const DEFAULT_WEEKLY_SPECIAL: WeeklySpecial = {
-  badgeText: 'Weekly Specials · Nouvo Pwodwi',
+  badgeText: 'Weekly Specials · Nouvo Pwodwi · Especiales',
   headline: 'Fresh Limes 10 for $1.99, Avocados $1.00 & Fresh Spices In Stock!',
   creoleSubtitle:
-    'Sitwon 10 pou $1.99, zaboka $1.00, kanèl ak jiwòf, mayi moulen, pwa ak lwil pou kwit manje — vini wè nou nan 1719 9th St W!',
+    'Sitwon 10 pou $1.99, zaboka $1.00 — ¡Limones 10 por $1.99 y aguacates a $1.00! Kanèl ak jiwòf, mayi moulen, pwa ak lwil pou kwit manje nan 1719 9th St W!',
   highlights:
-    'Limes 10 for $1.99 · Avocados $1.00 · Whole Cinnamon & Cloves · Bulk Cornmeal, Beans & Cooking Oils',
+    'Limes / Limones 10 for $1.99 · Avocados / Aguacates $1.00 · Whole Cinnamon (Canela) & Cloves · Cornmeal, Beans & Cooking Oils',
   updatedLabel: 'In-Store Specials',
 };
 
@@ -91,7 +92,7 @@ export const PRODUCT_SECTIONS: ProductSection[] = [
     creoleTitle: 'Tout Kalite Vyann',
     englishTitle: 'All Kinds of Meats & Seafood',
     subtitle:
-      'Fresh-cut meats, poultry, and traditional Haitian smoked fish ready for Sunday soup joumou, griot, or family dinner.',
+      'Fresh-cut meats, poultry, and traditional Haitian & Latin Caribbean cuts ready for Sunday soup joumou, griot, sancocho, or chivo guisado.',
     accentHex: '#C81E2B',
     accentBarClass: 'bg-[#C81E2B]',
     accentTextClass: 'text-[#C81E2B]',
@@ -99,20 +100,20 @@ export const PRODUCT_SECTIONS: ProductSection[] = [
       {
         id: 'meat-goat',
         categoryId: 'meats',
-        creoleName: 'Vyann Kabrit Fre & Poul',
+        creoleName: 'Vyann Kabrit Fre & Poul · Chivo y Pollo',
         englishName: 'Fresh Goat, Beef & Poultry Cuts',
         description:
-          'Tender cuts ready for kabrit nan sòs, griot, slow braises, and weekend family meals.',
-        aisleNote: 'Butcher Counter · Fresh Daily',
+          'Tender cuts ready for kabrit nan sòs, chivo guisado, griot, slow braises, and weekend family meals.',
+        aisleNote: 'Butcher Counter · Carnicería · Fresh Daily',
         placeholderLabel: 'Fresh Meats & Poultry Photo',
       },
       {
         id: 'meat-oxtail',
         categoryId: 'meats',
-        creoleName: 'Ke Bèf & Vyann Bèf',
-        englishName: 'Butcher Meat Case · Beef & Stew Cuts',
+        creoleName: 'Ke Bèf & Vyann Bèf · Rabo de Res',
+        englishName: 'Butcher Meat Case · Oxtail, Beef & Stew Cuts',
         description:
-          'Freshly packed beef cuts, oxtail, and soup meats stocked daily in our refrigerated meat case.',
+          'Freshly packed beef cuts, oxtail (rabo encendido), and sancocho soup meats stocked daily in our refrigerated meat case.',
         aisleNote: 'Meat Case · Fresh Daily',
         placeholderLabel: 'Butcher Meat Case Photo',
       },
@@ -141,9 +142,9 @@ export const PRODUCT_SECTIONS: ProductSection[] = [
   {
     id: 'groceries',
     creoleTitle: 'Tout Kalite Pwodwi Alimantè',
-    englishTitle: 'Haitian & Caribbean Groceries',
+    englishTitle: 'Haitian, Latin & Caribbean Groceries',
     subtitle:
-      'Authentic pantry essentials imported for Haitian, Jamaican, Dominican, and West Indian kitchens.',
+      'Authentic pantry essentials imported for Haitian, Dominican, Cuban, Puerto Rican, Jamaican, and West Indian kitchens.',
     accentHex: '#D97706',
     accentBarClass: 'bg-[#D97706]',
     accentTextClass: 'text-[#B45309]',
@@ -151,10 +152,10 @@ export const PRODUCT_SECTIONS: ProductSection[] = [
       {
         id: 'grocery-rice',
         categoryId: 'groceries',
-        creoleName: 'Mayi Moulen, Diri ak Pwa An Gwo',
-        englishName: 'Bulk Cornmeal, Rice, Black Beans & Snacks',
+        creoleName: 'Mayi Moulen, Diri ak Pwa · Arroz y Habichuelas',
+        englishName: 'Bulk Cornmeal, Rice, Black Beans & Island Snacks',
         description:
-          'Well-stocked shelves of Haitian cornmeal (mayi moulen), bagged rice, dried beans, sauces, and traditional snacks.',
+          'Well-stocked shelves of Haitian cornmeal (mayi moulen), bagged rice, dried black and red beans (habichuelas), sauces, and traditional snacks.',
         aisleNote: 'Main Grocery Aisle · Bulk & Bagged',
         placeholderLabel: 'Cornmeal, Beans & Grocery Aisle Photo',
       },
@@ -171,20 +172,20 @@ export const PRODUCT_SECTIONS: ProductSection[] = [
       {
         id: 'grocery-seasoning',
         categoryId: 'groceries',
-        creoleName: 'Maggi, Goya, Lèt Kokoye & Epis',
-        englishName: 'Maggi, Goya, Grace Coconut Milk & Seasonings',
+        creoleName: 'Maggi, Goya, Sazón, Lèt Kokoye & Epis',
+        englishName: 'Maggi, Goya Sazón & Adobo, Coconut Milk & Seasonings',
         description:
-          'Imported Caribbean pantry staples including Maggi bouillon, Goya seasonings, coconut milk, and sauces.',
-        aisleNote: 'Grocery Aisles · Imported Staples',
+          'Imported Haitian and Latin pantry staples including Maggi bouillon, Goya Sazón and Adobo, sofrito bases, coconut milk, and sauces.',
+        aisleNote: 'Grocery Aisles · Sabores del Caribe',
         placeholderLabel: 'Caribbean Pantry Staples Photo',
       },
       {
         id: 'grocery-coconut-oil',
         categoryId: 'groceries',
-        creoleName: 'Kanèl, Jiwòf, Epis & Lwil Pou Kwit Manje',
+        creoleName: 'Kanèl, Jiwòf, Epis & Lwil · Canela y Aceites',
         englishName: 'Whole Cinnamon, Cloves, Spices & Cooking Oils',
         description:
-          'Packaged whole cinnamon sticks, cloves, bulk spice jars, cooking oils, and fresh limes (10 for $1.99) right up front.',
+          'Packaged whole cinnamon sticks (canela), cloves, orégano, bulk spice jars, cooking oils, and fresh limes (10 for $1.99) right up front.',
         aisleNote: 'Spice Endcap & Cooking Oils',
         placeholderLabel: 'Spices & Cooking Oils Photo',
       },
@@ -203,11 +204,11 @@ export const PRODUCT_SECTIONS: ProductSection[] = [
       {
         id: 'produce-plantains',
         categoryId: 'produce',
-        creoleName: 'Bannann, Anana ak Fri Tropikal',
+        creoleName: 'Bannann, Anana ak Fri · Plátanos y Piña',
         englishName: 'Fresh Plantains, Pineapples & Tropical Fruits',
         description:
-          'Fresh yellow & green plantains, pineapples, citrus, and seasonal tropical fruits.',
-        aisleNote: 'Produce Table · Fresh Stock',
+          'Fresh green & sweet plantains (plátanos verdes y maduros for tostones or bannann peze), pineapples, citrus, and seasonal tropical fruits.',
+        aisleNote: 'Produce Table · Frutas Frescas',
         placeholderLabel: 'Tropical Fruit Display Photo',
       },
       {
@@ -223,10 +224,10 @@ export const PRODUCT_SECTIONS: ProductSection[] = [
       {
         id: 'produce-peppers',
         categoryId: 'produce',
-        creoleName: 'Piman, Pwavon, Tomat ak Legim Fre',
-        englishName: 'Bell Peppers, Tomatoes, Cucumbers & Fresh Vegetables',
+        creoleName: 'Piman, Pwavon, Tomat · Ajíes y Vegetales',
+        englishName: 'Peppers, Tomatoes, Cilantro & Fresh Vegetables',
         description:
-          'Crisp peppers, tomatoes, carrots, broccoli, cucumbers, and everyday produce for cooking.',
+          'Crisp sweet & spicy peppers (ajíes), tomatoes, cilantro, carrots, cucumbers, and everyday produce for cooking.',
         aisleNote: 'Produce Cooler · Fresh Daily',
         placeholderLabel: 'Fresh Vegetables Photo',
       },

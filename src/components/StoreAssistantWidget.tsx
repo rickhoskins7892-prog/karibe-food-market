@@ -168,7 +168,7 @@ function getReplyForMessage(rawText: string): ChatMessage {
   }
 
   const isProducts =
-    /\b(products?|meats?|vyann|legim|fruits?|fri|plantains?|bannann|rice|diri|beans?|pwa|yams?|yanm|goat|kabrit|oxtail|beef|chicken|poul|pork|griot|griyo|fish|pwason|maggi|goya|coconut|kokoye|drinks?|bwason|malta|couronne|spices?|epis|pwodwi|djon|limes?|sitwon|avocados?|zaboka|stock|carry|sell|food|grocer(y|ies)|cornmeal|mayi|productos?|carnes?|chivo|res|pollo|cerdo|pescado|frutas?|verduras?|vegetales|platanos?|arroz|frijoles|habichuelas|name|yuca|malanga|bebidas|jugos|coco|especias|sazon|comida|tienda|tienen|venden|disponible)\b/.test(
+    /\b(products?|meats?|vyann|legim|fruits?|fri|plantains?|bannann|rice|diri|beans?|pwa|yams?|yanm|goat|kabrit|oxtail|beef|chicken|poul|pork|griot|griyo|fish|pwason|maggi|goya|coconut|kokoye|drinks?|bwason|malta|couronne|spices?|epis|pwodwi|djon|limes?|sitwon|avocados?|zaboka|stock|carry|sell|food|grocer(y|ies)|cornmeal|mayi|productos?|carnes?|chivo|res|pollo|cerdo|pernil|rabo|pescado|frutas?|verduras?|vegetales|platanos?|tostones|maduros|mangu|sancocho|arroz|frijoles|habichuelas|gandules|name|yuca|malanga|bebidas|jugos|coco|especias|sazon|adobo|sofrito|canela|comida|tienda|tienen|venden|disponible)\b/.test(
       text
     );
 
@@ -176,9 +176,9 @@ function getReplyForMessage(rawText: string): ChatMessage {
     return {
       id,
       sender: 'assistant',
-      text: `Karibe Food Market carries Tout Kalite Vyann (fresh meats), Fri ak Legim (plantains, yams, tropical produce), and Haitian staples (rice, beans, Maggi, Goya, coconut milk, and Caribbean drinks).`,
+      text: `Karibe Food Market carries Tout Kalite Vyann (fresh meats), Fri ak Legim (plantains, yams, tropical produce), and Haitian & Latin Caribbean staples (rice, beans, Maggi, Goya Sazón & Adobo, coconut milk, and island drinks).`,
       secondaryText: `Nou gen tout kalite vyann fre, fri ak legim, diri, pwa, epis, ak bwason karayib. Rele nou si w vle verifye yon pwodwi!`,
-      spanishText: `Tenemos carnes frescas, plátanos, frutas y vegetales tropicales, arroz, frijoles, especias, Goya, Maggi y bebidas caribeñas. ¡Llámanos para confirmar disponibilidad!`,
+      spanishText: `Tenemos carnes frescas (chivo, rabo de res, pollo, cerdo), plátanos verdes y maduros, yuca, arroz, habichuelas, Goya Sazón, Maggi y bebidas caribeñas. ¡Llámanos para confirmar disponibilidad!`,
       actions: [
         {
           type: 'link',

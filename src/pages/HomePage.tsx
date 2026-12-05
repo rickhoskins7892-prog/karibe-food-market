@@ -97,6 +97,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
             <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-[#E3EFE7] drop-shadow-[0_2px_10px_rgba(7,23,14,0.95)] sm:text-lg">
               {STORE_INFO.subheadlineEnglish}
             </p>
+            <p className="mx-auto mt-1.5 max-w-xl text-base font-medium leading-relaxed text-[#FDE68A] drop-shadow-[0_2px_10px_rgba(7,23,14,0.95)] sm:text-lg">
+              {STORE_INFO.subheadlineSpanish}
+            </p>
 
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3.5">
               <button

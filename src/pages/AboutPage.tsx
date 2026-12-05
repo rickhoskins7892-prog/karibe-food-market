@@ -28,13 +28,13 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
 
         <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <p className="text-sm font-semibold text-[#F5C518] drop-shadow-[0_2px_8px_rgba(7,23,14,0.95)]">
-            Istwa Nou ak Kominote a · About Us &amp; Our Community
+            Istwa Nou ak Kominote a · Nuestra Comunidad · About Us
           </p>
           <h1 className="font-display mt-2 text-balance text-3xl font-extrabold tracking-tight text-white drop-shadow-[0_3px_14px_rgba(7,23,14,0.95)] sm:text-5xl">
             Serving Bradenton With Authentic Flavors From Home
           </h1>
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#E3EFE7] drop-shadow-[0_2px_10px_rgba(7,23,14,0.95)] sm:text-lg">
-            {STORE_INFO.taglineCreole} Every aisle at {STORE_INFO.addressLine} is
+            {STORE_INFO.taglineCreole} Every aisle at {STORE_INFO.name} is
             built around family tables, warm hospitality, and ingredients you
             can trust.
           </p>
@@ -66,38 +66,44 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
           <div className="mt-8 grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#0F1F16] sm:text-3xl">
-                Byenvini Lakay — Your Neighborhood Caribbean Market in Bradenton
+                Byenvini Lakay &amp; ¡Bienvenidos! — Your Neighborhood Caribbean Market
               </h2>
               <div className="mt-4 space-y-4 text-base leading-relaxed text-[#2A3F32]">
                 <p>
                   At <strong>Karibe Food Market</strong>, we believe grocery
                   shopping should feel like visiting family. Located in the heart
                   of Bradenton at <strong>1719 9th St W</strong>, our market was
-                  created so Haitian families and Caribbean neighbors never have
-                  to drive far to find the exact rice, beans, spices, fresh
-                  meats, and tropical produce they grew up cooking with.
+                  created so Haitian, Latin Caribbean, and neighborhood families
+                  never have to drive far to find the exact rice, beans, spices,
+                  fresh meats, and tropical produce they grew up cooking with.
                 </p>
                 <p>
                   Whether you’re preparing Sunday <em>Soup Joumou</em>, crispy{' '}
-                  <em>Griyò ak Bannann Peze</em>, Jamaican curry goat, or a quick
-                  weeknight dinner, our team greets you in both{' '}
-                  <strong>Kreyòl Ayisyen</strong> and <strong>English</strong>{' '}
-                  and helps you find every ingredient on your list.
+                  <em>Griyò ak Bannann Peze</em>, Dominican{' '}
+                  <em>Arroz con Habichuelas</em>, slow-roasted <em>Pernil</em>,
+                  Jamaican curry goat, or a quick weeknight dinner, our team
+                  welcomes you in <strong>Kreyòl Ayisyen</strong>,{' '}
+                  <strong>Español</strong>, and <strong>English</strong> and
+                  helps you find every ingredient on your list.
                 </p>
               </div>
             </div>
 
             <div className="rounded-xl bg-[#0B2215] p-6 text-white lg:col-span-5">
               <p className="text-xs font-bold text-[#F5C518]">
-                Mesaj Kominote · Community Promise
+                Mesaj Kominote · Nuestra Cultura · Community Promise
               </p>
               <h3 className="font-display mt-2 text-xl font-extrabold text-white">
                 “Gou Karayib la toupre lakay ou!”
               </h3>
+              <p className="mt-1 text-sm font-semibold text-[#A7F3D0]">
+                ¡Sabor caribeño y latino cerca de tu hogar!
+              </p>
               <p className="mt-3 text-sm leading-relaxed text-[#D3E3D8]">
                 From early-morning produce restocks to late-evening stops open
                 until 9:30 PM, we work hard to keep shelves full, meat cuts
-                fresh, and prices honest for every household in Manatee County.
+                fresh, and prices honest for Haitian, Hispanic, and Caribbean
+                households across Manatee County.
               </p>
 
               <div className="mt-6 flex flex-wrap gap-3">
@@ -123,11 +129,12 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
               <Leaf className="h-5 w-5" aria-hidden="true" />
             </div>
             <h3 className="font-display mt-4 text-lg font-extrabold text-[#0F1F16]">
-              Fre Chak Jou · Fresh Daily Stock
+              Fre Chak Jou · Fresco Cada Día
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-[#374B3F]">
-              Vibrant green plantains, yams, Scotch bonnet peppers, and
-              custom-cut meats stocked regularly for peak freshness.
+              Vibrant green and sweet plantains (plátanos), yuca, yams, Scotch
+              bonnet peppers, and custom-cut meats stocked regularly for peak
+              freshness.
             </p>
           </div>
 
@@ -136,11 +143,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
               <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </div>
             <h3 className="font-display mt-4 text-lg font-extrabold text-[#0F1F16]">
-              Pwodwi Natif Natal · Trusted Brands
+              Pwodwi Natif Natal · Sabores Latinos
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-[#374B3F]">
-              Authentic Maggi, Goya, Djon Djon, Cola Couronne, Malta, and
-              imported Caribbean staples under one friendly roof.
+              Authentic Maggi, Goya Sazón &amp; Adobo, sofrito essentials, Djon
+              Djon, Cola Couronne, and Malta India under one friendly roof.
             </p>
           </div>
 
@@ -149,11 +156,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
               <HeartHandshake className="h-5 w-5" aria-hidden="true" />
             </div>
             <h3 className="font-display mt-4 text-lg font-extrabold text-[#0F1F16]">
-              Bon Pri &amp; Respè · Community Care
+              Bon Pri &amp; Respè · Familia y Comunidad
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-[#374B3F]">
-              Fair family pricing, helpful bilingual staff, and convenient hours
-              every day until 9:30 PM.
+              Fair family pricing, helpful staff speaking English, Kreyòl, and
+              Español, and convenient hours every day until 9:30 PM.
             </p>
           </div>
         </div>

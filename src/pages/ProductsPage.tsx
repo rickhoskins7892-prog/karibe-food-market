@@ -1,31 +1,22 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Phone, Search, Sparkles } from 'lucide-react';
-import { ImagePlaceholder } from '../components/ImagePlaceholder';
+import { Phone, Search, Sparkles, Store } from 'lucide-react';
 import produceHeroBg from '../assets/images/products_caribbean_produce_bg_1796433684912.jpg';
 import {
   DEFAULT_WEEKLY_SPECIAL,
   PRODUCT_SECTIONS,
   STORE_INFO,
 } from '../data/storeData';
-import { PageRoute, PillarId, WeeklySpecial } from '../types/store';
-import { loadSlotImage, loadSlotImageSync } from '../utils/imageStorage';
+import { PageRoute, PillarId, ProductItem, WeeklySpecial } from '../types/store';
+import {
+  fetchLiveProducts,
+  fetchLiveWeeklySpecial,
+  getFallbackPicturedProducts,
+} from '../utils/supabaseStore';
 
 interface ProductsPageProps {
   initialCategory?: PillarId | 'all';
   onNavigate: (page: PageRoute) => void;
 }
-
-const SPECIALS_STORAGE_KEY = 'karibe_weekly_specials_v1';
-
-const PRODUCT_DEFAULT_IMAGES: Record<string, string> = {
-  'meat-goat': '/assets/karibe/pillar-meats.jpg',
-  'meat-oxtail': '/assets/karibe/store-meats.jpg',
-  'grocery-rice': '/assets/karibe/inside-beans-grains.jpg',
-  'grocery-seasoning': '/assets/karibe/pillar-groceries.jpg',
-  'grocery-coconut-oil': '/assets/karibe/inside-spices-oils.jpg',
-  'produce-plantains': '/assets/karibe/store-produce.jpg',
-  'produce-peppers': '/assets/karibe/pillar-produce.jpg',
-};
 
 const ALL_TAB_LABELS: { id: PillarId | 'all'; label: string }[] = [
   { id: 'all', label: 'All Pictured / Tout Ak Foto / Todos' },
@@ -36,72 +27,68 @@ const ALL_TAB_LABELS: { id: PillarId | 'all'; label: string }[] = [
   { id: 'drinks', label: 'Drinks / Bwason / Bebidas' },
 ];
 
-const ALL_ITEM_IDS = PRODUCT_SECTIONS.flatMap((section) =>
-  section.items.map((item) => item.id)
-);
-
-function getInitialUploadedIds(): Set<string> {
-  const ids = new Set<string>();
-  for (const id of ALL_ITEM_IDS) {
-    if (loadSlotImageSync(`product-${id}`)) {
-      ids.add(id);
-    }
-  }
-  return ids;
-}
-
 export const ProductsPage: React.FC<ProductsPageProps> = ({
   initialCategory = 'all',
   onNavigate,
 }) => {
-  const [uploadedIds, setUploadedIds] = useState<Set<string>>(
-    getInitialUploadedIds
+  const [liveItems, setLiveItems] = useState<ProductItem[]>(
+    getFallbackPicturedProducts
   );
+  const [usingLiveCatalog, setUsingLiveCatalog] = useState(false);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [activeCategory, setActiveCategory] = useState<PillarId | 'all'>(
     initialCategory
   );
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Weekly Specials / Nouvo Pwodwi Banner state
-  const [special, setSpecial] = useState<WeeklySpecial>(DEFAULT_WEEKLY_SPECIAL);
+  // Weekly Specials / Fresh Arrival Banner state
+  const [special, setSpecial] = useState<WeeklySpecial>({
+    ...DEFAULT_WEEKLY_SPECIAL,
+    imageUrl: '/assets/karibe/inside-spices-oils.jpg',
+  });
 
-  // Check IndexedDB for any custom saved product photos
   useEffect(() => {
     let active = true;
-    Promise.all(
-      ALL_ITEM_IDS.map(async (id) => {
-        const saved = await loadSlotImage(`product-${id}`);
-        return saved ? id : null;
-      })
-    ).then((results) => {
-      if (!active) return;
-      const found = new Set<string>();
-      for (const id of results) {
-        if (id) found.add(id);
+
+    Promise.all([fetchLiveProducts(), fetchLiveWeeklySpecial()]).then(
+      ([productsResult, specialResult]) => {
+        if (!active) return;
+        setLiveItems(productsResult.items);
+        setUsingLiveCatalog(productsResult.source === 'supabase');
+        setSpecial(specialResult.special);
       }
-      setUploadedIds(found);
-    });
+    );
+
     return () => {
       active = false;
     };
   }, []);
 
   const visibleSectionsBase = useMemo(() => {
+    const itemsByCategory = new Map<PillarId, ProductItem[]>();
+    for (const item of liveItems) {
+      const list = itemsByCategory.get(item.categoryId) ?? [];
+      list.push(item);
+      itemsByCategory.set(item.categoryId, list);
+    }
+
     return PRODUCT_SECTIONS.map((section) => ({
       ...section,
-      items: section.items.filter(
-        (item) =>
-          Boolean(PRODUCT_DEFAULT_IMAGES[item.id]) || uploadedIds.has(item.id)
-      ),
+      items: itemsByCategory.get(section.id) ?? [],
     })).filter((section) => section.items.length > 0);
-  }, [uploadedIds]);
+  }, [liveItems]);
 
   const visibleTabs = useMemo(() => {
     const activeIds = new Set(visibleSectionsBase.map((s) => s.id));
-    return ALL_TAB_LABELS.filter(
+    const baseTabs = ALL_TAB_LABELS.map((tab) =>
+      tab.id === 'all' && usingLiveCatalog
+        ? { ...tab, label: 'All Items / Tout Pwodwi / Todos' }
+        : tab
+    );
+    return baseTabs.filter(
       (tab) => tab.id === 'all' || activeIds.has(tab.id)
     );
-  }, [visibleSectionsBase]);
+  }, [visibleSectionsBase, usingLiveCatalog]);
 
   useEffect(() => {
     const activeIds = new Set(visibleSectionsBase.map((s) => s.id));
@@ -111,20 +98,6 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
         : 'all'
     );
   }, [initialCategory, visibleSectionsBase]);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(SPECIALS_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as WeeklySpecial;
-        if (parsed && parsed.headline) {
-          setSpecial(parsed);
-        }
-      }
-    } catch {
-      // Keep default weekly specials
-    }
-  }, []);
 
   const filteredSections = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -139,18 +112,27 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
             item.englishName.toLowerCase().includes(query) ||
             item.creoleName.toLowerCase().includes(query) ||
             item.description.toLowerCase().includes(query) ||
-            item.aisleNote.toLowerCase().includes(query)
+            item.aisleNote.toLowerCase().includes(query) ||
+            (item.priceText ?? '').toLowerCase().includes(query)
         );
         return { ...section, items: matchingItems };
       })
       .filter((section) => section.items.length > 0);
   }, [activeCategory, searchQuery, visibleSectionsBase]);
 
+  const specialImageSrc =
+    !failedImages['weekly-special'] && special.imageUrl
+      ? special.imageUrl
+      : '/assets/karibe/inside-spices-oils.jpg';
+
   return (
     <div className="bg-[#F7F8F6] pb-16">
       {/* Page Header */}
       <section className="relative overflow-hidden bg-[#07170E] py-12 text-white sm:py-14">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
           <img
             src={produceHeroBg}
             alt=""
@@ -177,7 +159,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
         </div>
       </section>
 
-      {/* Weekly Specials / Nouvo Pwodwi Banner */}
+      {/* Weekly Specials / Fresh Arrival Banner */}
       <section className="relative z-10 mx-auto -mt-5 max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="overflow-hidden rounded-xl border border-[#0F1F16]/12 bg-white shadow-sm">
           <div className="h-1 w-full bg-[#059669]" />
@@ -198,12 +180,16 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
                 <h2 className="font-display mt-2 text-2xl font-extrabold tracking-tight text-[#0F1F16] sm:text-3xl">
                   {special.headline}
                 </h2>
-                <p className="mt-2 text-sm leading-relaxed text-[#2A3F32] sm:text-base">
-                  {special.creoleSubtitle}
-                </p>
-                <p className="mt-3 text-xs font-semibold text-[#059669] sm:text-sm">
-                  {special.highlights}
-                </p>
+                {special.creoleSubtitle && (
+                  <p className="mt-2 text-sm leading-relaxed text-[#2A3F32] sm:text-base">
+                    {special.creoleSubtitle}
+                  </p>
+                )}
+                {special.highlights && (
+                  <p className="mt-3 text-xs font-semibold text-[#059669] sm:text-sm">
+                    {special.highlights}
+                  </p>
+                )}
 
                 <div className="mt-5 flex flex-wrap items-center gap-3">
                   <a
@@ -217,14 +203,20 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
               </div>
 
               <div className="lg:col-span-4">
-                <ImagePlaceholder
-                  slotId="products-weekly-special-flyer"
-                  title="Fresh Limes, Whole Cinnamon, Cloves & Cooking Oils"
-                  aspectClass="aspect-[4/3]"
-                  imageFit="cover"
-                  defaultImageSrc="/assets/karibe/inside-spices-oils.jpg"
-                  variant="light"
-                />
+                <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-[#0F1F16]/10 bg-[#F2F5F2]">
+                  <img
+                    src={specialImageSrc}
+                    alt={special.headline}
+                    referrerPolicy="no-referrer"
+                    onError={() =>
+                      setFailedImages((prev) => ({
+                        ...prev,
+                        'weekly-special': true,
+                      }))
+                    }
+                    className="h-full w-full object-cover"
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -355,50 +347,83 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
                   section.items.length >= 3 ? 'lg:grid-cols-3' : ''
                 }`}
               >
-                {section.items.map((item) => (
-                  <article
-                    key={item.id}
-                    className="flex flex-col overflow-hidden rounded-xl border border-[#0F1F16]/10 bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
-                  >
-                    <ImagePlaceholder
-                      slotId={`product-${item.id}`}
-                      title={item.placeholderLabel}
-                      aspectClass="aspect-[16/10] rounded-none border-0 border-b border-[#0F1F16]/8"
-                      recommendedSize="16:10"
-                      defaultImageSrc={PRODUCT_DEFAULT_IMAGES[item.id]}
-                      framelessWhenLoaded
-                      onImageChange={(hasCustom) => {
-                        setUploadedIds((prev) => {
-                          const next = new Set(prev);
-                          if (hasCustom) {
-                            next.add(item.id);
-                          } else {
-                            next.delete(item.id);
-                          }
-                          return next;
-                        });
-                      }}
-                      variant="light"
-                    />
+                {section.items.map((item) => {
+                  const isInStock = item.inStock !== false;
+                  const showImage =
+                    Boolean(item.imageUrl) && !failedImages[item.id];
 
-                    <div className="flex flex-1 flex-col p-5">
-                      <p className="text-xs font-semibold text-[#4A5D52]">
-                        {item.aisleNote}
-                      </p>
-                      <h3 className="font-display mt-1 text-lg font-extrabold leading-snug text-[#0F1F16]">
-                        {item.creoleName}
-                      </h3>
-                      <p
-                        className={`text-xs font-bold ${section.accentTextClass}`}
-                      >
-                        {item.englishName}
-                      </p>
-                      <p className="mt-2.5 flex-1 text-sm leading-relaxed text-[#374B3F]">
-                        {item.description}
-                      </p>
-                    </div>
-                  </article>
-                ))}
+                  return (
+                    <article
+                      key={item.id}
+                      className="flex flex-col overflow-hidden rounded-xl border border-[#0F1F16]/10 bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                    >
+                      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#0F1F16]/8 bg-[#F2F5F2]">
+                        {showImage ? (
+                          <img
+                            src={item.imageUrl}
+                            alt={item.englishName || item.creoleName}
+                            referrerPolicy="no-referrer"
+                            onError={() =>
+                              setFailedImages((prev) => ({
+                                ...prev,
+                                [item.id]: true,
+                              }))
+                            }
+                            className={`h-full w-full object-cover transition-opacity ${
+                              isInStock ? '' : 'opacity-55 grayscale-[35%]'
+                            }`}
+                          />
+                        ) : (
+                          <div className="flex h-full w-full flex-col items-center justify-center p-4 text-center">
+                            <Store
+                              className="mb-2 h-6 w-6 text-[#059669]"
+                              aria-hidden="true"
+                            />
+                            <span className="text-sm font-semibold leading-snug text-[#0F1F16]">
+                              {item.englishName || item.creoleName}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex flex-1 flex-col p-5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <p className="font-semibold text-[#4A5D52]">
+                            {item.aisleNote || section.englishTitle}
+                          </p>
+                          {!isInStock ? (
+                            <span className="font-bold text-[#C81E2B]">
+                              Sold Out · Epwize · Agotado
+                            </span>
+                          ) : item.priceText ? (
+                            <span className="font-bold text-[#059669] tabular-nums">
+                              {item.priceText}
+                            </span>
+                          ) : null}
+                        </div>
+
+                        <h3 className="font-display mt-1.5 text-lg font-extrabold leading-snug text-[#0F1F16]">
+                          {item.creoleName}
+                        </h3>
+                        <p
+                          className={`text-xs font-bold ${section.accentTextClass}`}
+                        >
+                          {item.englishName}
+                        </p>
+
+                        {!isInStock && item.priceText && (
+                          <p className="mt-1 text-xs font-semibold text-[#4A5D52] tabular-nums">
+                            {item.priceText}
+                          </p>
+                        )}
+
+                        <p className="mt-2.5 flex-1 text-sm leading-relaxed text-[#374B3F]">
+                          {item.description}
+                        </p>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             </section>
           ))

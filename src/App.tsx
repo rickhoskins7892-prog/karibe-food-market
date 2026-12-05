@@ -8,35 +8,50 @@ import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { StoreAssistantWidget } from './components/StoreAssistantWidget';
 import { AboutPage } from './pages/AboutPage';
+import { AdminPage } from './pages/AdminPage';
 import { ContactPage } from './pages/ContactPage';
 import { HomePage } from './pages/HomePage';
 import { ProductsPage } from './pages/ProductsPage';
 import { PageRoute, PillarId } from './types/store';
 
-const VALID_PAGES: PageRoute[] = ['home', 'products', 'about', 'contact'];
+const VALID_PAGES: PageRoute[] = [
+  'home',
+  'products',
+  'about',
+  'contact',
+  'admin',
+];
 
-function getInitialPage(): PageRoute {
-  const hash = window.location.hash.replace('#', '').toLowerCase() as PageRoute;
-  return VALID_PAGES.includes(hash) ? hash : 'home';
+function getPageFromLocation(): PageRoute {
+  const cleanPath = window.location.pathname
+    .replace(/\/+$/, '')
+    .toLowerCase();
+  if (cleanPath === '/admin') {
+    return 'admin';
+  }
+  const cleanHash = window.location.hash
+    .replace(/^#\/?/, '')
+    .toLowerCase() as PageRoute;
+  return VALID_PAGES.includes(cleanHash) ? cleanHash : 'home';
 }
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState<PageRoute>(getInitialPage);
+  const [currentPage, setCurrentPage] =
+    useState<PageRoute>(getPageFromLocation);
   const [selectedCategory, setSelectedCategory] = useState<PillarId | 'all'>(
     'all'
   );
 
   useEffect(() => {
-    const handleHashChange = () => {
-      const next = window.location.hash
-        .replace('#', '')
-        .toLowerCase() as PageRoute;
-      if (VALID_PAGES.includes(next)) {
-        setCurrentPage(next);
-      }
+    const syncFromLocation = () => {
+      setCurrentPage(getPageFromLocation());
     };
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('hashchange', syncFromLocation);
+    window.addEventListener('popstate', syncFromLocation);
+    return () => {
+      window.removeEventListener('hashchange', syncFromLocation);
+      window.removeEventListener('popstate', syncFromLocation);
+    };
   }, []);
 
   const handleNavigate = (page: PageRoute, category?: PillarId) => {
@@ -46,7 +61,18 @@ export default function App() {
       setSelectedCategory('all');
     }
     setCurrentPage(page);
-    window.location.hash = page === 'home' ? '' : `#${page}`;
+
+    if (page === 'admin') {
+      window.history.pushState(null, '', '/admin');
+    } else {
+      const targetUrl = page === 'home' ? '/' : `/#${page}`;
+      if (window.location.pathname !== '/') {
+        window.history.pushState(null, '', targetUrl);
+      } else {
+        window.location.hash = page === 'home' ? '' : `#${page}`;
+      }
+    }
+
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -64,10 +90,13 @@ export default function App() {
         )}
         {currentPage === 'about' && <AboutPage onNavigate={handleNavigate} />}
         {currentPage === 'contact' && <ContactPage />}
+        {currentPage === 'admin' && <AdminPage onNavigate={handleNavigate} />}
       </main>
 
       <Footer onNavigate={handleNavigate} />
-      <StoreAssistantWidget onNavigate={handleNavigate} />
+      {currentPage !== 'admin' && (
+        <StoreAssistantWidget onNavigate={handleNavigate} />
+      )}
     </div>
   );
 }

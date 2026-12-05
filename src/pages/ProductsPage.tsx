@@ -1,14 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  Check,
-  ImagePlus,
-  Pencil,
-  Phone,
-  RotateCcw,
-  Search,
-  Sparkles,
-  X,
-} from 'lucide-react';
+import { Phone, Search, Sparkles } from 'lucide-react';
 import { ImagePlaceholder } from '../components/ImagePlaceholder';
 import produceHeroBg from '../assets/images/products_caribbean_produce_bg_1796433684912.jpg';
 import {
@@ -66,20 +57,15 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
   const [uploadedIds, setUploadedIds] = useState<Set<string>>(
     getInitialUploadedIds
   );
-  const [showEmptySlots, setShowEmptySlots] = useState(false);
   const [activeCategory, setActiveCategory] = useState<PillarId | 'all'>(
     initialCategory
   );
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Editable Weekly Specials / Nouvo Pwodwi Banner state
+  // Weekly Specials / Nouvo Pwodwi Banner state
   const [special, setSpecial] = useState<WeeklySpecial>(DEFAULT_WEEKLY_SPECIAL);
-  const [isEditingSpecial, setIsEditingSpecial] = useState(false);
-  const [draftSpecial, setDraftSpecial] = useState<WeeklySpecial>(
-    DEFAULT_WEEKLY_SPECIAL
-  );
 
-  // Check IndexedDB for any custom uploaded product photos
+  // Check IndexedDB for any custom saved product photos
   useEffect(() => {
     let active = true;
     Promise.all(
@@ -105,12 +91,10 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
       ...section,
       items: section.items.filter(
         (item) =>
-          showEmptySlots ||
-          Boolean(PRODUCT_DEFAULT_IMAGES[item.id]) ||
-          uploadedIds.has(item.id)
+          Boolean(PRODUCT_DEFAULT_IMAGES[item.id]) || uploadedIds.has(item.id)
       ),
     })).filter((section) => section.items.length > 0);
-  }, [showEmptySlots, uploadedIds]);
+  }, [uploadedIds]);
 
   const visibleTabs = useMemo(() => {
     const activeIds = new Set(visibleSectionsBase.map((s) => s.id));
@@ -135,39 +119,12 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
         const parsed = JSON.parse(saved) as WeeklySpecial;
         if (parsed && parsed.headline) {
           setSpecial(parsed);
-          setDraftSpecial(parsed);
         }
       }
     } catch {
       // Keep default weekly specials
     }
   }, []);
-
-  const handleSaveSpecial = (e: React.FormEvent) => {
-    e.preventDefault();
-    const updated: WeeklySpecial = {
-      ...draftSpecial,
-      updatedLabel: 'Updated by Store Owner',
-    };
-    setSpecial(updated);
-    setIsEditingSpecial(false);
-    try {
-      localStorage.setItem(SPECIALS_STORAGE_KEY, JSON.stringify(updated));
-    } catch {
-      // Ignore storage quota errors
-    }
-  };
-
-  const handleResetSpecial = () => {
-    setSpecial(DEFAULT_WEEKLY_SPECIAL);
-    setDraftSpecial(DEFAULT_WEEKLY_SPECIAL);
-    setIsEditingSpecial(false);
-    try {
-      localStorage.removeItem(SPECIALS_STORAGE_KEY);
-    } catch {
-      // Ignore storage errors
-    }
-  };
 
   const filteredSections = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -220,193 +177,56 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
         </div>
       </section>
 
-      {/* Editable Weekly Specials / Nouvo Pwodwi Banner */}
+      {/* Weekly Specials / Nouvo Pwodwi Banner */}
       <section className="relative z-10 mx-auto -mt-5 max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="overflow-hidden rounded-xl border border-[#0F1F16]/12 bg-white shadow-sm">
           <div className="h-1 w-full bg-[#059669]" />
 
           <div className="p-5 sm:p-7">
-            {!isEditingSpecial ? (
-              <div className="grid items-center gap-6 lg:grid-cols-12">
-                <div className="lg:col-span-8">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#B45309]">
-                      <Sparkles className="h-4 w-4" aria-hidden="true" />
-                      {special.badgeText}
-                    </span>
-                    <span className="text-xs font-medium text-[#4A5D52]">
-                      {special.updatedLabel}
-                    </span>
-                  </div>
-
-                  <h2 className="font-display mt-2 text-2xl font-extrabold tracking-tight text-[#0F1F16] sm:text-3xl">
-                    {special.headline}
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[#2A3F32] sm:text-base">
-                    {special.creoleSubtitle}
-                  </p>
-                  <p className="mt-3 text-xs font-semibold text-[#059669] sm:text-sm">
-                    {special.highlights}
-                  </p>
-
-                  <div className="mt-5 flex flex-wrap items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDraftSpecial(special);
-                        setIsEditingSpecial(true);
-                      }}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#0F1F16]/20 bg-[#F7F8F6] px-4 py-2 text-xs font-bold text-[#0F1F16] hover:bg-[#EAEFEA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                      Edit Specials Banner
-                    </button>
-                    <a
-                      href={STORE_INFO.phoneHref}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#F5C518] px-4 py-2 text-xs font-bold text-[#07170E] hover:bg-[#FFD43B] transition-colors whitespace-nowrap shrink-0"
-                    >
-                      <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-                      Check Today’s Deals: {STORE_INFO.phoneDisplay}
-                    </a>
-                  </div>
+            <div className="grid items-center gap-6 lg:grid-cols-12">
+              <div className="lg:col-span-8">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#B45309]">
+                    <Sparkles className="h-4 w-4" aria-hidden="true" />
+                    {special.badgeText}
+                  </span>
+                  <span className="text-xs font-medium text-[#4A5D52]">
+                    {special.updatedLabel}
+                  </span>
                 </div>
 
-                <div className="lg:col-span-4">
-                  <ImagePlaceholder
-                    slotId="products-weekly-special-flyer"
-                    title="Weekly Specials / Nouvo Pwodwi Photo"
-                    subtitle="Upload this week’s flyer or new arrival photo"
-                    aspectClass="aspect-[4/3]"
-                    recommendedSize="800×600"
-                    imageFit="contain"
-                    variant="light"
-                  />
+                <h2 className="font-display mt-2 text-2xl font-extrabold tracking-tight text-[#0F1F16] sm:text-3xl">
+                  {special.headline}
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-[#2A3F32] sm:text-base">
+                  {special.creoleSubtitle}
+                </p>
+                <p className="mt-3 text-xs font-semibold text-[#059669] sm:text-sm">
+                  {special.highlights}
+                </p>
+
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <a
+                    href={STORE_INFO.phoneHref}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#F5C518] px-4 py-2 text-xs font-bold text-[#07170E] hover:bg-[#FFD43B] transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                    Check Today’s Deals: {STORE_INFO.phoneDisplay}
+                  </a>
                 </div>
               </div>
-            ) : (
-              <form onSubmit={handleSaveSpecial} className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#0F1F16]/10 pb-3">
-                  <h2 className="font-display text-lg font-extrabold text-[#0F1F16]">
-                    Edit Weekly Specials / Nouvo Pwodwi Banner
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={handleResetSpecial}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C81E2B] hover:underline cursor-pointer"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                    Reset to Default
-                  </button>
-                </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="special-badge"
-                      className="block text-xs font-bold text-[#0F1F16]"
-                    >
-                      Banner Label (Creole / English)
-                    </label>
-                    <input
-                      id="special-badge"
-                      type="text"
-                      required
-                      value={draftSpecial.badgeText}
-                      onChange={(e) =>
-                        setDraftSpecial({
-                          ...draftSpecial,
-                          badgeText: e.target.value,
-                        })
-                      }
-                      className="mt-1 w-full rounded-lg border border-[#0F1F16]/20 bg-white px-3 py-2 text-sm text-[#0F1F16] focus:border-[#059669] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="special-highlights"
-                      className="block text-xs font-bold text-[#0F1F16]"
-                    >
-                      Featured Items Strip
-                    </label>
-                    <input
-                      id="special-highlights"
-                      type="text"
-                      required
-                      value={draftSpecial.highlights}
-                      onChange={(e) =>
-                        setDraftSpecial({
-                          ...draftSpecial,
-                          highlights: e.target.value,
-                        })
-                      }
-                      className="mt-1 w-full rounded-lg border border-[#0F1F16]/20 bg-white px-3 py-2 text-sm text-[#0F1F16] focus:border-[#059669] focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="special-headline"
-                    className="block text-xs font-bold text-[#0F1F16]"
-                  >
-                    Main Specials Headline
-                  </label>
-                  <input
-                    id="special-headline"
-                    type="text"
-                    required
-                    value={draftSpecial.headline}
-                    onChange={(e) =>
-                      setDraftSpecial({
-                        ...draftSpecial,
-                        headline: e.target.value,
-                      })
-                    }
-                    className="mt-1 w-full rounded-lg border border-[#0F1F16]/20 bg-white px-3 py-2 text-sm text-[#0F1F16] focus:border-[#059669] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="special-creole"
-                    className="block text-xs font-bold text-[#0F1F16]"
-                  >
-                    Creole &amp; English Announcement Details
-                  </label>
-                  <textarea
-                    id="special-creole"
-                    rows={2}
-                    required
-                    value={draftSpecial.creoleSubtitle}
-                    onChange={(e) =>
-                      setDraftSpecial({
-                        ...draftSpecial,
-                        creoleSubtitle: e.target.value,
-                      })
-                    }
-                    className="mt-1 w-full rounded-lg border border-[#0F1F16]/20 bg-white px-3 py-2 text-sm text-[#0F1F16] focus:border-[#059669] focus:outline-none"
-                  />
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <button
-                    type="submit"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#059669] px-5 py-2 text-sm font-bold text-white hover:bg-[#047857] transition-colors cursor-pointer"
-                  >
-                    <Check className="h-4 w-4" aria-hidden="true" />
-                    Save Banner Changes
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsEditingSpecial(false)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#0F1F16]/20 px-4 py-2 text-sm font-semibold text-[#0F1F16] hover:bg-[#F7F8F6] transition-colors cursor-pointer"
-                  >
-                    <X className="h-4 w-4" aria-hidden="true" />
-                    Cancel
-                  </button>
-                </div>
-              </form>
-            )}
+              <div className="lg:col-span-4">
+                <ImagePlaceholder
+                  slotId="products-weekly-special-flyer"
+                  title="Fresh Limes, Whole Cinnamon, Cloves & Cooking Oils"
+                  aspectClass="aspect-[4/3]"
+                  imageFit="cover"
+                  defaultImageSrc="/assets/karibe/inside-spices-oils.jpg"
+                  variant="light"
+                />
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -596,13 +416,10 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
           <div className="mt-4">
             <button
               type="button"
-              onClick={() => setShowEmptySlots((prev) => !prev)}
-              className="inline-flex items-center gap-2 rounded-lg border border-[#0F1F16]/20 bg-[#F7F8F6] px-4 py-2 text-xs font-bold text-[#0F1F16] hover:bg-[#EAEFEA] transition-colors cursor-pointer"
+              onClick={() => onNavigate('contact')}
+              className="inline-flex items-center gap-2 rounded-lg bg-[#059669] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#047857] transition-colors cursor-pointer sm:text-sm"
             >
-              <ImagePlus className="h-4 w-4 text-[#059669]" aria-hidden="true" />
-              {showEmptySlots
-                ? 'Hide Products Without Photos'
-                : 'Show Slots to Add More Product Photos'}
+              Ask If We Have It In Stock
             </button>
           </div>
         </div>

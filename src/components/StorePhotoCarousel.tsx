@@ -1,21 +1,7 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import {
-  Camera,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Pause,
-  Play,
-  RotateCcw,
-} from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { PRODUCT_SECTIONS } from '../data/storeData';
-import {
-  compressImageIfNeeded,
-  loadSlotImage,
-  loadSlotImageSync,
-  removeSlotImage,
-  saveSlotImage,
-} from '../utils/imageStorage';
+import { loadSlotImage, loadSlotImageSync } from '../utils/imageStorage';
 
 interface CarouselSlide {
   id: string;
@@ -25,7 +11,6 @@ interface CarouselSlide {
 }
 
 const STOREFRONT_SLOT_ID = 'home-visit-storefront';
-const IMAGE_EXT_REGEX = /\.(jpe?g|png|webp|gif|avif|svg|bmp)$/i;
 const CYCLE_INTERVAL_MS = 3500;
 
 const BASE_STORE_SLIDES: CarouselSlide[] = [
@@ -74,9 +59,6 @@ const BASE_STORE_SLIDES: CarouselSlide[] = [
 ];
 
 export const StorePhotoCarousel: React.FC = () => {
-  const inputId = useId();
-  const inputRef = useRef<HTMLInputElement>(null);
-
   const [storefrontSrc, setStorefrontSrc] = useState<string | null>(() =>
     loadSlotImageSync(STOREFRONT_SLOT_ID)
   );
@@ -84,8 +66,6 @@ export const StorePhotoCarousel: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
-  const [justSaved, setJustSaved] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -148,51 +128,6 @@ export const StorePhotoCarousel: React.FC = () => {
     return () => window.clearInterval(timer);
   }, [isPaused, isHovering, slides.length]);
 
-  useEffect(() => {
-    if (!justSaved) return;
-    const timer = window.setTimeout(() => setJustSaved(false), 3000);
-    return () => window.clearTimeout(timer);
-  }, [justSaved]);
-
-  const handleUploadStorefront = (file: File | undefined) => {
-    if (!file) return;
-    setErrorMsg(null);
-    setJustSaved(false);
-
-    if (!file.type.startsWith('image/') && !IMAGE_EXT_REGEX.test(file.name)) {
-      setErrorMsg('Please choose a JPG, PNG, or WebP photo.');
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const rawResult = typeof reader.result === 'string' ? reader.result : null;
-      if (!rawResult) {
-        setErrorMsg('Could not read that image file.');
-        return;
-      }
-      const compressed = await compressImageIfNeeded(rawResult, file.type);
-      setStorefrontSrc(compressed);
-      setActiveIndex(0);
-      const saved = await saveSlotImage(STOREFRONT_SLOT_ID, compressed);
-      if (saved) {
-        setJustSaved(true);
-      }
-    };
-    reader.onerror = () => setErrorMsg('Unable to load that photo.');
-    reader.readAsDataURL(file);
-  };
-
-  const handleResetStorefront = async () => {
-    setStorefrontSrc(null);
-    setErrorMsg(null);
-    setJustSaved(false);
-    if (inputRef.current) {
-      inputRef.current.value = '';
-    }
-    await removeSlotImage(STOREFRONT_SLOT_ID);
-  };
-
   const goPrev = () => {
     setActiveIndex((prev) => (prev - 1 + slides.length) % slides.length);
   };
@@ -205,23 +140,10 @@ export const StorePhotoCarousel: React.FC = () => {
 
   return (
     <div
-      className="group relative flex w-full flex-1 min-h-[290px] sm:min-h-[380px] overflow-hidden bg-[#06120B]"
+      className="relative flex w-full flex-1 min-h-[290px] sm:min-h-[380px] overflow-hidden bg-[#06120B]"
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => setIsHovering(false)}
     >
-      <input
-        id={inputId}
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        aria-label="Upload or replace storefront photo"
-        className="sr-only"
-        onChange={(e) => {
-          handleUploadStorefront(e.target.files?.[0]);
-          e.target.value = '';
-        }}
-      />
-
       {/* Cycling Slides */}
       {slides.map((slide, idx) => {
         const isActive = idx === activeIndex;
@@ -237,42 +159,6 @@ export const StorePhotoCarousel: React.FC = () => {
           />
         );
       })}
-
-      {/* Saved / Error Feedback */}
-      {justSaved && (
-        <div className="pointer-events-none absolute left-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-lg bg-[#059669] px-3 py-1 text-xs font-bold text-white shadow-sm">
-          <Check className="h-3.5 w-3.5" aria-hidden="true" />
-          Photo Saved
-        </div>
-      )}
-
-      {errorMsg && (
-        <div className="pointer-events-none absolute left-3 top-3 z-20 rounded-lg bg-[#C81E2B] px-3 py-1 text-xs font-semibold text-white shadow-sm">
-          {errorMsg}
-        </div>
-      )}
-
-      {/* Top-Right Upload Storefront Control */}
-      <div className="absolute right-3 top-3 z-20 flex items-center gap-1.5 opacity-95 transition-opacity duration-200 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
-        <label
-          htmlFor={inputId}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F5C518] px-3 py-1.5 text-xs font-semibold text-[#07170E] shadow-sm hover:bg-[#FFD43B] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-          {storefrontSrc ? 'Replace Storefront' : 'Add Storefront Photo'}
-        </label>
-        {storefrontSrc && (
-          <button
-            type="button"
-            onClick={handleResetStorefront}
-            className="inline-flex items-center gap-1 rounded-lg bg-white/90 px-2.5 py-1.5 text-xs font-semibold text-[#0F1F16] shadow-sm hover:bg-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            title="Remove uploaded storefront photo"
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            Remove
-          </button>
-        )}
-      </div>
 
       {/* Bottom Scrim, Caption, Progress Bars & Controls */}
       <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/88 via-black/55 to-transparent px-4 pb-3 pt-10">

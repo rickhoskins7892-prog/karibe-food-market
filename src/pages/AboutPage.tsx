@@ -56,11 +56,10 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
 
           <ImagePlaceholder
             slotId="about-storefront-1719"
-            title="Storefront Photo Placeholder — 1719 9th St W, Bradenton, FL"
-            subtitle="Upload a clear outside photo of Karibe Food Market so neighbors recognize the store right away"
+            title="Inside Karibe Food Market — 1719 9th St W, Bradenton, FL"
             aspectClass="aspect-[16/9]"
-            recommendedSize="1600×900"
-            imageFit="contain"
+            imageFit="cover"
+            defaultImageSrc="/assets/karibe/inside-beans-grains.jpg"
             variant="light"
           />
 

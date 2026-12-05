@@ -10,7 +10,6 @@ import {
   Plus,
   Send,
 } from 'lucide-react';
-import { ImagePlaceholder } from '../components/ImagePlaceholder';
 import marketHeroBg from '../assets/images/contact_bakery_market_bg_1796433685647.jpg';
 import { STORE_INFO } from '../data/storeData';
 
@@ -25,7 +24,6 @@ interface StockInquiry {
 export const ContactPage: React.FC = () => {
   const [mapZoom, setMapZoom] = useState<number>(1);
   const [showLandmarks, setShowLandmarks] = useState(true);
-  const [mapMode, setMapMode] = useState<'interactive' | 'upload'>('interactive');
 
   const [form, setForm] = useState<StockInquiry>({
     name: '',
@@ -157,46 +155,9 @@ export const ContactPage: React.FC = () => {
                   Interactive Store Map · Bradenton, FL
                 </p>
               </div>
-
-              <div className="flex items-center gap-1 rounded-lg bg-[#F2F5F2] p-1">
-                <button
-                  type="button"
-                  onClick={() => setMapMode('interactive')}
-                  className={`rounded-md px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
-                    mapMode === 'interactive'
-                      ? 'bg-white text-[#0F1F16] shadow-xs'
-                      : 'text-[#4A5D52] hover:text-[#0F1F16]'
-                  }`}
-                >
-                  Interactive Map
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMapMode('upload')}
-                  className={`rounded-md px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
-                    mapMode === 'upload'
-                      ? 'bg-white text-[#0F1F16] shadow-xs'
-                      : 'text-[#4A5D52] hover:text-[#0F1F16]'
-                  }`}
-                >
-                  Upload Map Photo
-                </button>
-              </div>
             </div>
 
-            {mapMode === 'upload' ? (
-              <div className="mt-4 flex-1">
-                <ImagePlaceholder
-                  slotId="contact-custom-map-photo"
-                  title="Custom Map or Parking Lot Photo"
-                  subtitle="Upload a screenshot of your store location or parking entrance"
-                  aspectClass="aspect-[4/3]"
-                  recommendedSize="1200×900"
-                  variant="light"
-                />
-              </div>
-            ) : (
-              <div className="relative mt-4 flex-1 overflow-hidden rounded-xl border border-[#0F1F16]/15 bg-[#EAF2EC] min-h-[340px]">
+            <div className="relative mt-4 flex-1 overflow-hidden rounded-xl border border-[#0F1F16]/15 bg-[#EAF2EC] min-h-[340px]">
                 {/* Interactive Scalable Street Grid */}
                 <div
                   className="absolute inset-0 transition-transform duration-200"
@@ -339,9 +300,8 @@ export const ContactPage: React.FC = () => {
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                   </button>
-                </div>
               </div>
-            )}
+            </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs text-[#4A5D52]">
